@@ -15,11 +15,12 @@ An end-to-end machine learning project using the **2012 Family Income and Expend
 
 > DAT204M – Group 2 (Term 1)
 
+- **Kiona Aguana**
 - **Jonalaine Aporado**  
-- **Member 2**  
-- **Member 3**  
-
-*(Edit this list to match your official group roster.)*
+- **Erwin Espiritu**
+- **Dustin Jamias**
+- **Hillary Laqui**
+- **Vince Tadeo** 
 
 ---
 
@@ -72,16 +73,17 @@ https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard
 └── README.md                  # This file
 ```
 
-⚙️ Local Setup & Usage
-1. Prerequisites
+## ⚙️ Local Setup & Usage
+### 1. Prerequisites
 - Python 3.9+
 - Git (recommended)
 - Docker (optional, for containerized run)
 
-2. Clone the Repository
+### 2. Clone the Repository
+```bash
 git clone https://github.com/your-org-or-username/dat204m-fies-2012-food.git
 cd dat204m-fies-2012-food
-
+```
 
 
 ## Setup Instructions
