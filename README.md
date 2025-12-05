@@ -73,6 +73,27 @@ dat204m-grp2-finalproject/
 └── README.md                  # This file
 ```
 
+## 🧩 Model Overview & Key Findings
+### - Target variable:
+  - `t_food` – total annual household food expenditure (PHP, 2012 pesos).
+### - Main predictors used in the final regression model:
+  - `pcinc` – per-capita income
+  - `fsize` – family size
+  - `members` – number of household members
+  - `age`, `sex` – characteristics of the household head
+  - `t_nfood` – total non-food expenditure
+  - `t_housing_water`, `t_transport`, `t_education`, `t_health` – major non-food components
+### - Training data:
+  - Subsampled from Supabase table fies_puf_2012_vol1, using around 20,000 households (to respect Supabase query limits / timeouts).
+### - High-level findings (from our analysis notebook):
+  - Income and total non-food expenditure are the strongest predictors of t_food.
+  - Consistent with Engel’s law, the share of food in total expenditure tends to decrease as income rises, even though absolute spending on food still increases.
+  - Larger households (higher fsize / members) spend more on food in total, but per-capita food spending grows more slowly.
+  - After VIF-based feature selection, we removed highly collinear variables to keep the linear model interpretable and reduce multicollinearity issues.
+  - On the held-out test set, the linear regression model achieves a reasonable RMSE (in the tens of thousands of pesos) for annual food expenditure, suitable as a baseline policy tool rather than an exact budgeting calculator.
+
+> For exact metrics (RMSE, R², etc.), see the printed summary from `src/train_model.py` and the plots in `notebook/analysis.ipynb`.
+
 ## ⚙️ Local Setup & Usage
 ### 1. Prerequisites
 - Python 3.9+
@@ -84,6 +105,43 @@ dat204m-grp2-finalproject/
 git clone https://github.com/your-org-or-username/dat204m-fies-2012-food.git
 cd dat204m-fies-2012-food
 ```
+### 3. Create and Activate a Virtual Environment
+```bash
+# Create venv
+python -m venv venv
+
+# Activate (Windows)
+venv\Scripts\activate
+
+# Activate (macOS / Linux)
+source venv/bin/activate
+```
+### 4. Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# Optional (for linting, tests, and pre-commit hooks)
+pip install -r requirements-dev.txt
+```
+### 5. Configure Environment Variables
+1. Copy the template:
+   ```bash
+   cp .env.example .env
+2. Open .env and fill in the required values, especially:
+- Supabase / PostgreSQL connection (host, database, user, password, port)
+- SQLAlchemy database URL, if used (matches your Supabase project)
+- Supabase table name: fies_puf_2012_vol1
+
+> .env.example documents all required keys. \n The raw FIES CSV is not stored in the repo and must be placed in data/raw/.
+
+
+
+
+
+
+
+
 
 
 ## Setup Instructions
