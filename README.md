@@ -28,8 +28,7 @@ An end-to-end machine learning project using the **2012 Family Income and Expend
 
 > Hosted on **Hugging Face Spaces** using the Gradio app in `app/app.py`.
 
-👉 **Live demo:**  
-*https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard*
+👉 **Live demo:** *https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard](https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard*
 
 ---
 
