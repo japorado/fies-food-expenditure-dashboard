@@ -1,75 +1,41 @@
-# Python
+# Python cache
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+*.pyc
+*.pyo
+*.pyd
 
 # Environment variables
 .env
+.env.*
+!*.env.example
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+# Model artifacts
+app/model.pkl
+*.pkl
 
-# OS
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environment folders
+venv/
+env/
+.venv/
+
+# OS files
 .DS_Store
 Thumbs.db
 
-# Model files and checkpoints
-*.pth
-*.pt
-*.ckpt
-*.h5
-*.hdf5
-*.pb
-*.onnx
-*.pkl
-*.pickle
-*.joblib
-*.safetensors
-# Model directories (but not src/models/ which contains code)
-saved_models/
-checkpoints/
-weights/
-model_weights/
-*.weights
-# Exclude saved model directories but keep src/models/ code directory
-!/src/models/
+# Large data files
+data/raw/*
+data/processed/*
+!data/README.md
 
-# Data directories (datasets are typically large)
-data/
-*.csv
-*.tsv
-*.parquet
-*.feather
+# VSCode settings
+.vscode/
 
 # Logs
 *.log
 
-# Ruff cache
-.ruff_cache/
-
-# GitHub Actions
-.github/workflows/.cache/
+# Supabase config (local)
+supabase/.temp/
+.supabase/
