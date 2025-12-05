@@ -70,6 +70,7 @@ https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard
 ├── requirements.txt           # Runtime dependencies
 ├── requirements-dev.txt       # Dev/CI dependencies (ruff, pytest, etc.)
 └── README.md                  # This file
+```
 
 ⚙️ Local Setup & Usage
 1. Prerequisites
