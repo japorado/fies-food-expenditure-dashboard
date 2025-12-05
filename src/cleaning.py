@@ -10,7 +10,6 @@ Output: data/processed/fies_puf_2012_vol1.csv
 import os
 import pandas as pd
 
-
 RAW_PATH = "data/raw/FIES_PUF_2012_Vol.1.csv"
 CLEAN_PATH = "data/processed/fies_puf_2012_vol1.csv"
 
