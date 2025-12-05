@@ -1,13 +1,9 @@
 # 🇵🇭 FIES 2012 — Household Food Expenditure Prediction
 
-A comprehensive boilerplate template for machine learning training projects that demonstrates:
-- Setting up PostgreSQL using Docker Compose
-- Training models with PyTorch (includes MNIST example)
-- Storing training results in PostgreSQL
-- Using Alembic for database migrations
-- Following software engineering best practices (SRP, Dependency Injection)
+A machine-learning project that predicts annual household food expenditure ('t_food') using data from the 2012 Family Income and Expenditure Survey (FIES), Vol. 1.
+We built a regression model, created a reproducible preprocessing pipeline, and deployed an interactive Gradio dashboard for both single-household predictions and batch CSV uploads.
 
-**This is a flexible template** - you can easily modify it to train any model with any dataset. The current implementation includes an MNIST example, but the architecture is designed to be adaptable to your specific use case.
+🔗 Live Demo (Gradio Dashboard): https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard
 
 ## Table of Contents
 
