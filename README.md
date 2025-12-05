@@ -133,13 +133,70 @@ pip install -r requirements-dev.txt
 - SQLAlchemy database URL, if used (matches your Supabase project)
 - Supabase table name: fies_puf_2012_vol1
 
-> .env.example documents all required keys. \n The raw FIES CSV is not stored in the repo and must be placed in data/raw/.
+> .env.example documents all required keys.
+> The raw FIES CSV is not stored in the repo and must be placed in data/raw/.
 
+6. Place the Raw FIES Data
+Download FIES_PUF_2012_Vol.1.csv from the PSA microdata portal and save it as:
+```text
+data/raw/FIES_PUF_2012_Vol.1.csv
+```
+_(The filename and path are what `src/cleaning.py` expects.)_
 
+7. Run the Cleaning Pipeline
+```bash
+python src/cleaning.py
+```
 
+This will:
+- Normalize column names.
+- Convert numeric strings to numbers.
+- Handle missing values and duplicates.
+- Drop leakage-prone and redundant columns.
+- Run a VIF check and remove variables with VIF > 10 to reduce multicollinearity.
+- Save the cleaned dataset to:
 
+```text
+data/processed/fies_puf_2012_vol1.csv
+```
+8. Upload Cleaned Data to Supabase
+If you have a helper script (e.g., `src/upload_supabase.py`), run:
+```bash
+python src/upload_supabase.py
+```
+This script reads `data/processed/fies_puf_2012_vol1.csv` and upserts it into the Supabase table `fies_puf_2012_vol1` using your `.env` credentials.
+_(If you uploaded via the Supabase web UI, you can skip this step.)_
 
+9. Train the Model and Export `model.pkl`
+```bash
+python src/train_model.py
+```
 
+This will:
+- Query a subset of rows from Supabase (to avoid query timeouts).
+- Select the modeling features listed above.
+- Train a linear regression model (train/test split).
+- Print evaluation metrics to the console.
+- Save a payload containing the model and feature list to:
+```text
+app/model.pkl
+```
+
+You should see a message similar to:
+```text
+✅ Model saved to app\model.pkl
+```
+
+10. Run the Gradio Dashboard Locally
+```bash
+python app/app.py
+```
+
+Gradio will print a local URL like:
+```text
+Running on local URL:  http://127.0.0.1:7860
+```
+Open this link in your browser to access the dashboard.
 
 
 
