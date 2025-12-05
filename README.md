@@ -50,7 +50,7 @@ dat204m-grp2-finalproject/
 │   └── ...                    # Plots, logs, and exported artifacts
 ├── src/
 │   ├── __init__.py
-│   ├── cleaning.py            # Data cleaning pipeline (incl. multicollinearity/VIF check)
+│   ├── cleaning.py            # Data cleaning pipeline
 │   ├── train_model.py         # Supabase query + train regression + save app/model.pkl
 │   └── utils/                 # Helper functions (if any)
 ├── tests/
