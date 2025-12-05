@@ -13,7 +13,6 @@ import os
 import traceback
 
 import gradio as gr
-import numpy as np
 import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
@@ -502,3 +501,4 @@ The app will add a new column **`t_food_pred`** with the model's predictions.
 
 if __name__ == "__main__":
     demo.launch(share=True)
+
