@@ -1,6 +1,6 @@
 # 🇵🇭 FIES 2012 — Household Food Expenditure Prediction
 
-A machine-learning project that predicts annual household food expenditure ('t_food') using data from the 2012 Family Income and Expenditure Survey (FIES), Vol. 1.
+A machine-learning project that predicts annual household food expenditure (`t_food`) using data from the 2012 Family Income and Expenditure Survey (FIES), Vol. 1.
 We built a regression model, created a reproducible preprocessing pipeline, and deployed an interactive Gradio dashboard for both single-household predictions and batch CSV uploads.
 
 🔗 Live Demo (Gradio Dashboard): https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard
