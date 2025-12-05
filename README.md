@@ -13,7 +13,7 @@ An end-to-end machine learning project using the **2012 Family Income and Expend
 
 ## 👥 Team Members
 
-> DAT204M – Group 2 (Term 1)
+> DAT204M – Group 2
 
 - **Kiona Aguana**
 - **Jonalaine Aporado**  
@@ -38,7 +38,7 @@ https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard
 ## 📁 Repository Structure
 
 ```text
-.
+dat204m-grp2-finalproject/
 ├── app/
 │   ├── app.py                 # Gradio dashboard (single HH + batch CSV prediction)
 │   └── model.pkl              # Trained regression model + feature list (created by train_model.py)
