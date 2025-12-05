@@ -188,7 +188,6 @@ def predict_food_expenditure(
 
         ax.yaxis.set_major_formatter(plt.FuncFormatter(format_thousands))
 
-
         # Add labels on top of bars
         for bar in bars:
             yval = bar.get_height()
@@ -505,5 +504,3 @@ The app will add a new column **`t_food_pred`** with the model's predictions.
 
 if __name__ == "__main__":
     demo.launch(share=True)
-
-
