@@ -1,4 +1,4 @@
-# ML Training Project Boilerplate
+# 🇵🇭 FIES 2012 — Household Food Expenditure Prediction
 
 A comprehensive boilerplate template for machine learning training projects that demonstrates:
 - Setting up PostgreSQL using Docker Compose
