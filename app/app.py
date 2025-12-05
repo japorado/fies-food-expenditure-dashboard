@@ -183,8 +183,11 @@ def predict_food_expenditure(
         ax.set_ylim(0, max(values) * 1.5)
 
         # Format Y-axis into K (thousands)
-        formatter = lambda x, pos: f"₱{int(x/1000)}K"
-        ax.yaxis.set_major_formatter(plt.FuncFormatter(formatter))
+        def format_thousands(value, _pos):
+            return f"₱{int(value / 1000)}K"
+
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(format_thousands))
+
 
         # Add labels on top of bars
         for bar in bars:
@@ -284,9 +287,10 @@ with gr.Blocks(title="FIES Food Expenditure Dashboard") as demo:
         """
 # 🍚 FIES 2012 Filipino Household Food Expenditure Predictor
 
-This dashboard uses a **regression model trained on the 2012 Family Income and Expenditure Survey (FIES)**  
-to estimate a household's **annual food expenditure (`t_food`)** based on income, household characteristics,
-and key non-food expenditures.
+This dashboard uses a **regression model trained on the 2012 Family Income and
+Expenditure Survey (FIES)** to estimate a household's **annual food expenditure
+(`t_food`)** based on income, household characteristics, and key non-food
+expenditures.
         """
     )
 
@@ -501,4 +505,5 @@ The app will add a new column **`t_food_pred`** with the model's predictions.
 
 if __name__ == "__main__":
     demo.launch(share=True)
+
 
