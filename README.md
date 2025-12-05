@@ -1,82 +1,87 @@
-# 🇵🇭 FIES 2012 — Household Food Expenditure Prediction
+# 🇵🇭 FIES 2012 — Household Food Expenditure Dashboard
 
-A machine-learning project that predicts annual household food expenditure (`t_food`) using data from the 2012 Family Income and Expenditure Survey (FIES), Vol. 1.
-We built a regression model, created a reproducible preprocessing pipeline, and deployed an interactive Gradio dashboard for both single-household predictions and batch CSV uploads.
+An end-to-end machine learning project using the **2012 Family Income and Expenditure Survey (FIES), Vol. 1** to:
 
-🔗 Live Demo (Gradio Dashboard): https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard
+- Clean and preprocess the PSA microdata.
+- Upload a processed subset to a **Supabase (PostgreSQL)** database.
+- Train a **regression model** to predict **annual household food expenditure (`t_food`)**.
+- Serve an interactive **Gradio dashboard** for:
+  - Single-household “what-if” predictions, and  
+  - Batch predictions via CSV upload.
 
-## Table of Contents
+---
 
-- [Prerequisites](#prerequisites)
-- [Project Structure](#project-structure)
-- [Setup Instructions](#setup-instructions)
-- [Running the Project](#running-the-project)
-- [Architecture Overview](#architecture-overview)
-- [Key Concepts](#key-concepts)
-- [Configuration](#configuration)
-- [Database Schema](#database-schema)
-- [Usage Examples](#usage-examples)
-- [Customizing for Your Project](#customizing-for-your-project)
-- [Customizing Database Schema and Alembic Migrations](#customizing-database-schema-and-alembic-migrations)
-- [Quick Reference](#quick-reference)
-- [Troubleshooting](#troubleshooting)
-- [Testing the Setup](#testing-the-setup)
-- [FAQ](#faq)
-- [Code Quality and Formatting](#code-quality-and-formatting)
-- [CI/CD Pipeline](#cicd-pipeline)
-- [Next Steps](#next-steps)
-- [Resources](#resources)
+## 👥 Team Members
 
-## Prerequisites
+> DAT204M – Group 2 (Term 1)
 
-Before starting, ensure you have the following installed:
+- **Jonalaine Aporado**  
+- **Member 2**  
+- **Member 3**  
 
-- **Python 3.9+** (Python 3.10-3.13 recommended for best compatibility) - [Download Python](https://www.python.org/downloads/)
-- **Docker** and **Docker Compose** - [Install Docker](https://docs.docker.com/get-docker/)
-- **Git** (optional) - [Install Git](https://git-scm.com/downloads)
+*(Edit this list to match your official group roster.)*
 
-> **Note**: If using Python 3.14+, some dependencies may need to build from source. The project uses flexible version requirements (`>=`) to ensure compatibility across Python versions.
+---
 
-## Project Structure
+## 🔗 Live Dashboard
 
-```
-final-project-template/
+> Hosted on **Hugging Face Spaces** using the Gradio app in `app/app.py`.
+
+👉 **Live demo:**  
+https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard  
+
+*(Replace the URL above with your actual Space link.)*
+
+---
+
+## 📁 Repository Structure
+
+```text
+.
+├── app/
+│   ├── app.py                 # Gradio dashboard (single HH + batch CSV prediction)
+│   └── model.pkl              # Trained regression model + feature list (created by train_model.py)
+├── data/
+│   ├── raw/
+│   │   └── FIES_PUF_2012_Vol.1.csv   # Original PSA microdata (not tracked in git)
+│   └── processed/
+│       └── fies_puf_2012_vol1.csv    # Cleaned dataset from cleaning.py
+├── notebook/
+│   └── analysis.ipynb         # EDA, sanity checks, and model exploration
+├── outputs/
+│   └── ...                    # Plots, logs, and exported artifacts
 ├── src/
 │   ├── __init__.py
-│   ├── config.py              # Configuration management
-│   ├── main.py                # Application entry point
-│   ├── ci_train.py            # CI/CD training script (no DB)
-│   ├── database/
-│   │   ├── __init__.py
-│   │   ├── base.py            # Database connection setup
-│   │   ├── models.py          # SQLAlchemy models
-│   │   └── repository.py      # Repository pattern implementation
-│   ├── models/
-│   │   ├── __init__.py
-│   │   └── mnist_model.py     # Example PyTorch model (MNIST) - replace with your model
-│   ├── training/
-│   │   ├── __init__.py
-│   │   └── trainer.py         # Training logic (customize for your dataset)
-│   └── services/
-│       ├── __init__.py
-│       └── training_service.py # Service layer
-├── migrations/                # Alembic migrations
-│   ├── env.py
-│   ├── script.py.mako
-│   └── versions/
-│       └── 001_initial.py
-├── docker-compose.yml         # PostgreSQL container setup
-├── alembic.ini                # Alembic configuration
-├── requirements.txt           # Python dependencies
-├── requirements-dev.txt       # Development dependencies (pre-commit, ruff)
-├── pyproject.toml             # Ruff configuration
-├── .pre-commit-config.yaml    # Pre-commit hooks configuration
+│   ├── cleaning.py            # Data cleaning pipeline (incl. multicollinearity/VIF check)
+│   ├── train_model.py         # Supabase query + train regression + save app/model.pkl
+│   └── utils/                 # Helper functions (if any)
+├── tests/
+│   └── test_basic.py          # Smoke tests for data & model (used in CI)
 ├── .github/
 │   └── workflows/
-│       └── ci.yml             # GitHub Actions CI/CD pipeline
-├── .env.example               # Environment variables template
+│       └── ci.yml             # GitHub Actions: lint + tests on every push/PR
+├── .gradio/                   # Local Gradio / Spaces metadata (auto-generated)
+├── .dockerignore
+├── .gitignore
+├── .env                       # Local environment variables (ignored by git)
+├── .env.example               # Template for Supabase & config variables
+├── Dockerfile                 # Container image for running the dashboard
+├── docker-compose.yml         # (Optional) Local container orchestration
+├── requirements.txt           # Runtime dependencies
+├── requirements-dev.txt       # Dev/CI dependencies (ruff, pytest, etc.)
 └── README.md                  # This file
-```
+
+⚙️ Local Setup & Usage
+1. Prerequisites
+- Python 3.9+
+- Git (recommended)
+- Docker (optional, for containerized run)
+
+2. Clone the Repository
+git clone https://github.com/your-org-or-username/dat204m-fies-2012-food.git
+cd dat204m-fies-2012-food
+
+
 
 ## Setup Instructions
 
