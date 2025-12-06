@@ -91,6 +91,27 @@ dat204m-grp2-finalproject/
 
 > For exact metrics (RMSE, R², etc.), see the printed summary from `src/train_model.py` and the plots in `notebook/analysis.ipynb`.
 
+## Data Availability
+
+Due to GitHub file size limits, the **raw FIES 2012 dataset** is not stored directly in this repository.
+
+### Raw Data (Google Drive)
+
+- **Dataset:** Family Income and Expenditure Survey (FIES) 2012 – Public Use File (Volume 1)
+- **Source:** Philippine Statistics Authority (PSA)
+- **Format:** CSV
+
+📥 **Download link:**  
+👉 https://drive.google.com/drive/folders/1V_rgGCf_wRw6_rFGMZgJSr_Ii6VBhQIw?usp=drive_link
+
+> Note: The dataset is publicly released by the PSA for academic and research use.  
+> Users are responsible for complying with PSA data use policies.
+
+### How the Data Is Used
+
+- The raw CSV is **cleaned and preprocessed** using `src/cleaning.py`
+- Cleaned output is saved to:
+
 ## ⚙️ Local Setup & Usage
 ### 1. Prerequisites
 - Python 3.9+
