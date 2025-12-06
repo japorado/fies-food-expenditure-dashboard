@@ -107,11 +107,6 @@ Due to GitHub file size limits, the **raw FIES 2012 dataset** is not stored dire
 > Note: The dataset is publicly released by the PSA for academic and research use.  
 > Users are responsible for complying with PSA data use policies.
 
-### How the Data Is Used
-
-- The raw CSV is **cleaned and preprocessed** using `src/cleaning.py`
-- Cleaned output is saved to:
-
 ## ⚙️ Local Setup & Usage
 ### 1. Prerequisites
 - Python 3.9+
