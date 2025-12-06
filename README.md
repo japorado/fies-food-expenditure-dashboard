@@ -51,6 +51,7 @@ dat204m-grp2-finalproject/
 ├── src/
 │   ├── __init__.py
 │   ├── cleaning.py            # Data cleaning pipeline
+│   ├── db_upload.py           # Upload the cleaned dataset to Supabase
 │   ├── train_model.py         # Supabase query + train regression + save app/model.pkl
 │   └── utils/                 # Helper functions (if any)
 ├── tests/
@@ -66,7 +67,7 @@ dat204m-grp2-finalproject/
 ├── Dockerfile                 # Container image for running the dashboard
 ├── docker-compose.yml         # (Optional) Local container orchestration
 ├── requirements.txt           # Runtime dependencies
-├── requirements-dev.txt       # Dev/CI dependencies (ruff, pytest, etc.)
+├── requirements-dev.txt       # Dev/CI dependencies (flake8, pytest, etc.)
 └── README.md                  # This file
 ```
 
