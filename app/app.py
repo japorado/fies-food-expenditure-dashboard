@@ -68,8 +68,11 @@ REGIONS = [
     "Region XII (SOCCSKSARGEN)", "Region XIII (Caraga)", "BARMM"
 ]
 
-# Approximate national average annual food expenditure (PHP, 2012 pesos)
-NATIONAL_AVG_2012 = 138_000
+# Average annual household food expenditure (t_food, PHP, 2012 pesos) in the
+# cleaned FIES file the model was trained on (40,171 households). This is an
+# unweighted sample mean (survey weights were dropped during cleaning), so it
+# is not an official national figure.
+SAMPLE_AVG_FOOD_EXP = 78_070
 
 
 # ---------------------------------------------------------------------
@@ -111,7 +114,7 @@ def predict_food_expenditure(
     Returns:
     - predicted_exp (float): predicted t_food
     - insight (str): simple textual interpretation
-    - fig (matplotlib.figure.Figure): bar chart comparing predicted vs national average
+    - fig (matplotlib.figure.Figure): bar chart of predicted vs the sample average
     """
 
     # Safety: check model availability
@@ -145,9 +148,9 @@ def predict_food_expenditure(
         predicted_exp = max(0.0, predicted_exp)  # clamp negative predictions to 0
 
         # ---------------- Policy-style insight ----------------
-        if predicted_exp > NATIONAL_AVG_2012 * 1.2:
+        if predicted_exp > SAMPLE_AVG_FOOD_EXP * 1.2:
             level = "**significantly above**"
-        elif predicted_exp < NATIONAL_AVG_2012 * 0.8:
+        elif predicted_exp < SAMPLE_AVG_FOOD_EXP * 0.8:
             level = "**significantly below**"
         else:
             level = "**close to**"
@@ -167,14 +170,14 @@ def predict_food_expenditure(
 
         insight = (
             f"The predicted annual food expenditure of this household is {level} "
-            f"the estimated 2012 national average of **₱{NATIONAL_AVG_2012:,.0f}**. "
+            f"the FIES 2012 sample average of **₱{SAMPLE_AVG_FOOD_EXP:,.0f}**. "
             f"The main driver appears to be {key_factor}. "
             f"This reflects typical spending patterns for households {region_note}{urban_note}."
         )
 
         # ---------------- Bar chart comparison ----------------
-        categories = ["Predicted Food Exp.", "National Avg. (2012)"]
-        values = [predicted_exp, NATIONAL_AVG_2012]
+        categories = ["Predicted Food Exp.", "FIES Sample Avg."]
+        values = [predicted_exp, SAMPLE_AVG_FOOD_EXP]
 
         fig, ax = plt.subplots(figsize=(8, 4))
         bars = ax.bar(categories, values, color=["#2a9d8f", "#f4a261"])
@@ -439,7 +442,7 @@ expenditures.
                     )
 
                     plot_output = gr.Plot(
-                        label="Predicted vs National Average (2012)"
+                        label="Predicted vs FIES Sample Average"
                     )
 
             # Wiring button → single-prediction function
