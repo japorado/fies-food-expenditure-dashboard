@@ -9,9 +9,9 @@ __pycache__/
 .env.*
 !*.env.example
 
-# Model artifacts
-app/model.pkl
+# Model artifacts (the shipped dashboard model app/model.pkl is tracked on purpose)
 *.pkl
+!app/model.pkl
 
 # Jupyter notebook checkpoints
 .ipynb_checkpoints/
@@ -25,10 +25,11 @@ env/
 .DS_Store
 Thumbs.db
 
-# Large data files
+# Data: raw PSA file is not tracked; the cleaned file (12 MB) is tracked so
+# training and evaluation can be reproduced without Supabase.
 data/raw/*
-data/processed/*
-!data/README.md
+!data/processed/
+!data/processed/fies_puf_2012_vol1.csv
 
 # VSCode settings
 .vscode/
