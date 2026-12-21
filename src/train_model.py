@@ -1,10 +1,17 @@
 """
 train_model.py
 
-Queries cleaned data from Supabase, trains a regression model to predict t_food,
-and saves the trained model + feature list to app/model.pkl.
+Trains a regression model to predict t_food and saves the trained model +
+feature list to app/model.pkl.
+
+    python -m src.train_model                 # query Supabase (needs .env)
+    python -m src.train_model --source csv    # use data/processed/*.csv instead
+
+Note: the model currently shipped in app/model.pkl was trained on the first
+20,000 rows of the Supabase table (see the README for what that implies).
 """
 
+import argparse
 import os
 from pathlib import Path
 
@@ -16,6 +23,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, mean_squared_error
 import joblib
+
+from src.modeling import FEATURES, load_processed
 
 
 TABLE_NAME = "fies_puf_2012_vol1"
@@ -59,18 +68,7 @@ def select_features(df: pd.DataFrame):
         )
 
     # Prefer interpretable core features (if present)
-    preferred_features = [
-        "pcinc",          # per capita income
-        "fsize",          # family size
-        "members",        # alternative family size column
-        "age",            # age of head
-        "sex",            # sex of head (coded numeric)
-        "t_nfood",        # non-food expenditure
-        "t_housing_water",
-        "t_transport",
-        "t_education",
-        "t_health",
-    ]
+    preferred_features = FEATURES
 
     numeric = df.select_dtypes(include=["int64", "float64"]).columns.tolist()
     candidates = [c for c in preferred_features if c in numeric]
@@ -123,7 +121,20 @@ def train_and_save_model(df: pd.DataFrame):
 
 
 def main():
-    df = load_data_from_supabase()
+    parser = argparse.ArgumentParser(description="Train the FIES food model.")
+    parser.add_argument(
+        "--source",
+        choices=["supabase", "csv"],
+        default="supabase",
+        help="where to read the cleaned data from (default: supabase)",
+    )
+    args = parser.parse_args()
+
+    if args.source == "csv":
+        df = load_processed()
+        print("Data shape from CSV:", df.shape)
+    else:
+        df = load_data_from_supabase()
     train_and_save_model(df)
 
 
