@@ -1,13 +1,11 @@
 # 🇵🇭 FIES 2012 — Household Food Expenditure Dashboard
 
-An end-to-end machine learning project using the **2012 Family Income and Expenditure Survey (FIES), Vol. 1** to:
+A machine learning project on the **2012 Family Income and Expenditure Survey (FIES), Vol. 1** that:
 
-- Clean and preprocess the PSA microdata.
-- Upload a processed subset to a **Supabase (PostgreSQL)** database.
-- Train a **regression model** to predict **annual household food expenditure (`t_food`)**.
-- Serve an interactive **Gradio dashboard** for:
-  - Single-household “what-if” predictions, and  
-  - Batch predictions via CSV upload.
+- Cleans and preprocesses the PSA microdata.
+- Uploads the cleaned data to a **Supabase (PostgreSQL)** database.
+- Trains a **regression model** to estimate **annual household food expenditure (`t_food`)**.
+- Serves an interactive **Gradio dashboard** for single-household "what-if" estimates and batch estimates from a CSV.
 
 ---
 
@@ -16,238 +14,176 @@ An end-to-end machine learning project using the **2012 Family Income and Expend
 > DAT204M – Group 2
 
 - **Kiona Aguana**
-- **Jonalaine Aporado**  
+- **Jonalaine Aporado**
 - **Erwin Espiritu**
 - **Dustin Jamias**
 - **Hillary Laqui**
-- **Vince Tadeo** 
+- **Vince Tadeo**
 
 ---
 
 ## 🔗 Live Dashboard
 
-> Hosted on **Hugging Face Spaces** using the Gradio app in `app/app.py`.
+Hosted on **Hugging Face Spaces** from `app/app.py`:
+👉 https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard
 
-👉 **Live demo:** *[[https://huggingface.co/spaces/your-org-or-username/fies-2012-food-dashboard](https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard](https://huggingface.co/spaces/jonalaineaporado/dat204m-fies-food-dashboard)](https://jonalaineaporado-dat204m-fies-food-dashboard.hf.space)*
+---
+
+## 📊 Results
+
+Target: `t_food`, annual household food expenditure (PHP, 2012 pesos). Every row below uses the same
+80/20 train/test split (seed 42) on its own set of rows and reports error on the held-out 20%.
+Reproduce with `python -m src.evaluate` (writes `outputs/metrics.csv`).
+
+| Model | Rows | R² | RMSE (PHP) | MAE (PHP) |
+|---|---:|---:|---:|---:|
+| Mean baseline (predict the average) | 40,171 | 0.000 | 47,958 | 34,645 |
+| Linear, shipped features, first 20,000 rows (the shipped model) | 20,000 | 0.620 | 28,110 | 19,192 |
+| Linear, shipped features, all rows | 40,171 | 0.646 | 28,526 | 19,481 |
+| Linear, income + household only (no spending totals) | 40,171 | 0.454 | 35,445 | 24,096 |
+| Gradient boosting, shipped features | 40,171 | 0.766 | 23,183 | 15,177 |
+| Gradient boosting, income + household only | 40,171 | 0.739 | 24,517 | 15,951 |
+
+What this shows:
+
+- **The shipped model is far better than guessing the average.** Predicting the mean gives an RMSE of about ₱48,000; the shipped linear model gets about ₱28,000 (R² ≈ 0.62).
+- **The spending totals do much of the work.** Dropping `t_nfood`, housing, transport, education and health spending lowers the linear model's R² from 0.646 to 0.454.
+- **A non-linear model does better with the same inputs.** Gradient boosting reaches R² 0.766 on the shipped features, and R² 0.739 on income and household characteristics alone, which is better than the linear model with the spending totals (0.646). Only the linear model is deployed.
+- **The shipped model was trained on the first 20,000 rows, not a random sample.** The Supabase query used `LIMIT 20000` with no `ORDER BY`, so the sample follows the file's row order. Region codes 9 and 12 do not appear in those rows at all. Refitting on all 40,171 rows gives R² 0.646 (second row vs. third row), so the effect here is small, but a random sample or the full table is the safer choice.
+
+Limits to keep in mind:
+
+- Single split, default settings, no cross-validation or tuning.
+- Survey weights (`rfact`) are dropped during cleaning, so results describe the sample, not the national population.
+- `t_nfood` and the other spending totals come from the same expenditure module as `t_food`. In practice you would not know a household's non-food spending without also knowing what it spends on food. Read the output as "estimated food spending given these other spending levels", or as a baseline, and not as a forecast from income alone.
+- Region and urban/rural are collected by the dashboard form for the explanatory text only. The model does not use them.
+- The dashboard compares each estimate with the **average of the FIES sample used to train the model (₱78,070)**. That is an unweighted sample mean, not an official national figure.
+
+---
+
+## 🧩 Model Overview
+
+- **Target:** `t_food`, total annual household food expenditure.
+- **Features:** `pcinc` (per-capita income), `fsize`, `members`, `age` and `sex` of the household head, `t_nfood`, `t_housing_water`, `t_transport`, `t_education`, `t_health`.
+- **Model:** scikit-learn `LinearRegression`, kept simple so coefficients stay interpretable.
+- **Findings from the analysis notebook:** income and non-food spending are the strongest predictors, consistent with Engel's law (the food share of spending falls as income rises while absolute food spending still rises). Larger households spend more on food in total.
+- **Collinearity:** `outputs/vif_summary.csv` is a variance-inflation-factor table that no script in this repository generates. `src/cleaning.py` removes columns by name (see below), not by VIF.
 
 ---
 
 ## 📁 Repository Structure
 
 ```text
-dat204m-grp2-finalproject/
 ├── app/
-│   ├── app.py                 # Gradio dashboard (single HH + batch CSV prediction)
-│   └── model.pkl              # Trained regression model + feature list (created by train_model.py)
+│   ├── app.py                 # Gradio dashboard (single household + batch CSV)
+│   └── model.pkl              # Shipped model + feature list (tracked on purpose)
 ├── data/
-│   ├── raw/
-│   │   └── FIES_PUF_2012_Vol.1.csv   # Original PSA microdata (not tracked in git)
+│   ├── raw/                   # Original PSA file (not tracked; see Data Availability)
 │   └── processed/
-│       └── fies_puf_2012_vol1.csv    # Cleaned dataset from cleaning.py
+│       └── fies_puf_2012_vol1.csv   # Cleaned data (tracked, ~12 MB)
 ├── notebook/
-│   └── analysis.ipynb         # EDA, sanity checks, and model exploration
+│   └── analysis.ipynb         # EDA, Supabase loading, model training
 ├── outputs/
-│   └── ...                    # Plots, logs, and exported artifacts
+│   ├── metrics.csv            # Written by src/evaluate.py
+│   └── vif_summary.csv        # VIF table (not generated by the scripts here)
 ├── src/
-│   ├── __init__.py
-│   ├── cleaning.py            # Data cleaning pipeline
-│   ├── db_upload.py           # Upload the cleaned dataset to Supabase
-│   ├── train_model.py         # Supabase query + train regression + save app/model.pkl
-│   └── utils/                 # Helper functions (if any)
-├── tests/
-│   └── test_basic.py          # Smoke tests for data & model (used in CI)
-├── .github/
-│   └── workflows/
-│       └── ci.yml             # GitHub Actions: lint + tests on every push/PR
-├── .gradio/                   # Local Gradio / Spaces metadata (auto-generated)
-├── .dockerignore
-├── .gitignore
-├── .env                       # Local environment variables (ignored by git)
-├── .env.example               # Template for Supabase & config variables
-├── Dockerfile                 # Container image for running the dashboard
-├── docker-compose.yml         # (Optional) Local container orchestration
+│   ├── cleaning.py            # Cleaning pipeline
+│   ├── db_upload.py           # Upload cleaned data to Supabase
+│   ├── modeling.py            # Shared features, split and helpers
+│   ├── train_model.py         # Train and save app/model.pkl
+│   └── evaluate.py            # Reproducible model comparison (no database needed)
+├── tests/                     # pytest: cleaning, shipped model, evaluation, dashboard
+├── .github/workflows/ci.yml   # flake8 + pytest on every push and pull request
+├── .env.example               # Template for the Supabase connection string
+├── Dockerfile
+├── docker-compose.yml
+├── pytest.ini
 ├── requirements.txt           # Runtime dependencies
-├── requirements-dev.txt       # Dev/CI dependencies (flake8, pytest, etc.)
-└── README.md                  # This file
+└── requirements-dev.txt       # flake8, pytest
 ```
 
-## 🧩 Model Overview & Key Findings
-### - Target variable:
-  - `t_food` – total annual household food expenditure (PHP, 2012 pesos).
-### - Main predictors used in the final regression model:
-  - `pcinc` – per-capita income
-  - `fsize` – family size
-  - `members` – number of household members
-  - `age`, `sex` – characteristics of the household head
-  - `t_nfood` – total non-food expenditure
-  - `t_housing_water`, `t_transport`, `t_education`, `t_health` – major non-food components
-### - Training data:
-  - Subsampled from Supabase table fies_puf_2012_vol1, using around 20,000 households (to respect Supabase query limits / timeouts).
-### - High-level findings (from our analysis notebook):
-  - Income and total non-food expenditure are the strongest predictors of t_food.
-  - Consistent with Engel’s law, the share of food in total expenditure tends to decrease as income rises, even though absolute spending on food still increases.
-  - Larger households (higher fsize / members) spend more on food in total, but per-capita food spending grows more slowly.
-  - After VIF-based feature selection, we removed highly collinear variables to keep the linear model interpretable and reduce multicollinearity issues.
-  - On the held-out test set, the linear regression model achieves a reasonable RMSE (in the tens of thousands of pesos) for annual food expenditure, suitable as a baseline policy tool rather than an exact budgeting calculator.
-
-> For exact metrics (RMSE, R², etc.), see the printed summary from `src/train_model.py` and the plots in `notebook/analysis.ipynb`.
+---
 
 ## Data Availability
 
-Due to GitHub file size limits, the **raw FIES 2012 dataset** is not stored directly in this repository.
+The raw **FIES 2012 Public Use File (Vol. 1)** is not stored in the repository because of its size.
 
-### Raw Data (Google Drive)
+- **Source:** Philippine Statistics Authority (PSA), 2012 FIES, Vol. 1, CSV.
+- **Download:** https://drive.google.com/drive/folders/1V_rgGCf_wRw6_rFGMZgJSr_Ii6VBhQIw?usp=drive_link
+- Save it as `data/raw/FIES_PUF_2012_Vol.1.csv`.
 
-- **Dataset:** Family Income and Expenditure Survey (FIES) 2012 – Public Use File (Volume 1)
-- **Source:** Philippine Statistics Authority (PSA)
-- **Format:** CSV
+The **cleaned** file (`data/processed/fies_puf_2012_vol1.csv`, 40,171 households) is tracked so that training and
+evaluation can be reproduced without Supabase or the raw file.
 
-📥 **Download link:**  
-👉 https://drive.google.com/drive/folders/1V_rgGCf_wRw6_rFGMZgJSr_Ii6VBhQIw?usp=drive_link
+> The data is released by the PSA for academic and research use. Users are responsible for complying with the PSA's data use policies.
 
-> Note: The dataset is publicly released by the PSA for academic and research use.  
-> Users are responsible for complying with PSA data use policies.
+---
 
-## ⚙️ Local Setup & Usage
-### 1. Prerequisites
-- Python 3.9+
-- Git (recommended)
-- Docker (optional, for containerized run)
+## ⚙️ Setup and Usage
 
-### 2. Clone the Repository
+Requires Python 3.9+ (CI uses 3.10).
+
 ```bash
-git clone https://github.com/your-org-or-username/dat204m-fies-2012-food.git
-cd dat204m-fies-2012-food
-```
-### 3. Create and Activate a Virtual Environment
-```bash
-# Create venv
+git clone <this repository's URL>
+cd <repository folder>
+
 python -m venv venv
+venv\Scripts\activate            # Windows
+# source venv/bin/activate       # macOS / Linux
 
-# Activate (Windows)
-venv\Scripts\activate
-
-# Activate (macOS / Linux)
-source venv/bin/activate
-```
-### 4. Install Dependencies
-```bash
-pip install --upgrade pip
 pip install -r requirements.txt
-
-# Optional (for linting, tests, and pre-commit hooks)
-pip install -r requirements-dev.txt
-```
-### 5. Configure Environment Variables
-1. Copy the template:
-   ```bash
-   cp .env.example .env
-2. Open .env and fill in the required values, especially:
-- Supabase / PostgreSQL connection (host, database, user, password, port)
-- SQLAlchemy database URL, if used (matches your Supabase project)
-- Supabase table name: fies_puf_2012_vol1
-
-> .env.example documents all required keys.
-> The raw FIES CSV is not stored in the repo and must be placed in `data/raw/`.
-
-6. Place the Raw FIES Data
-Download FIES_PUF_2012_Vol.1.csv from the PSA microdata portal and save it as:
-```text
-data/raw/FIES_PUF_2012_Vol.1.csv
-```
-_(The filename and path are what `src/cleaning.py` expects.)_
-
-7. Run the Cleaning Pipeline
-```bash
-python src/cleaning.py
+pip install -r requirements-dev.txt   # optional: flake8, pytest
 ```
 
-This will:
-- Normalize column names.
-- Convert numeric strings to numbers.
-- Handle missing values and duplicates.
-- Drop leakage-prone and redundant columns.
-- Run a VIF check and remove variables with VIF > 10 to reduce multicollinearity.
-- Save the cleaned dataset to:
+Run everything from the repository root.
 
-```text
-data/processed/fies_puf_2012_vol1.csv
-```
-8. Upload Cleaned Data to Supabase
-If you have a helper script (e.g., `src/upload_supabase.py`), run:
-```bash
-python src/upload_supabase.py
-```
-This script reads `data/processed/fies_puf_2012_vol1.csv` and upserts it into the Supabase table `fies_puf_2012_vol1` using your `.env` credentials.
-_(If you uploaded via the Supabase web UI, you can skip this step.)_
+| Goal | Command |
+|---|---|
+| Run the dashboard locally | `python app/app.py` (opens at http://127.0.0.1:7860) |
+| Reproduce the results table | `python -m src.evaluate` |
+| Run the tests | `pytest -q` |
+| Lint (as CI does) | `flake8 src app tests --max-line-length=100` |
 
-9. Train the Model and Export `model.pkl`
-```bash
-python src/train_model.py
-```
+### Rebuilding the data and model (optional)
 
-This will:
-- Query a subset of rows from Supabase (to avoid query timeouts).
-- Select the modeling features listed above.
-- Train a linear regression model (train/test split).
-- Print evaluation metrics to the console.
-- Save a payload containing the model and feature list to:
-```text
-app/model.pkl
-```
+1. **Clean the raw data** (needs `data/raw/FIES_PUF_2012_Vol.1.csv`):
+   `python src/cleaning.py`
+   This normalizes column names, converts numeric strings, fills missing values with 0, removes duplicate rows, and drops food-component, identifier, administrative and decile columns (listed in `drop_redundant_features`). It writes `data/processed/fies_puf_2012_vol1.csv`.
+2. **Upload to Supabase** (optional): copy `.env.example` to `.env`, set `SUPABASE_DB_URL`, then run `python src/db_upload.py`.
+3. **Train and save the model**:
+   - `python -m src.train_model` reads from Supabase (the first 20,000 rows, as the shipped model did).
+   - `python -m src.train_model --source csv` reads the tracked CSV (all rows) and needs no database.
 
-You should see a message similar to:
-```text
-✅ Model saved to app\model.pkl
-```
+   Both overwrite `app/model.pkl`. The shipped model was trained with the Supabase option; the CSV option gives the "all rows" result in the table above.
 
-10. Run the Gradio Dashboard Locally
-```bash
-python app/app.py
-```
-
-Gradio will print a local URL like:
-```text
-Running on local URL:  http://127.0.0.1:7860
-```
-Open this link in your browser to access the dashboard.
-
+---
 
 ## 🖥️ Dashboard Features
+
 ### 1. Single Household Form
-- Inputs:
-  - Per-capita income (pcinc)
-  - Family size (fsize) and number of members (members)
-  - Age and sex of household head
-  - Major non-food components (t_nfood, t_housing_water, t_transport, t_education, t_health)
-  - Optional narrative fields: region and urban/rural status
-- Outputs:
-  - Predicted annual food expenditure (t_food, PHP)
-  - A short policy-style explanation (e.g., whether the prediction is above/below national average and what drives it)
-  - A bar chart comparing predicted vs. 2012 national average food spending
+- Inputs: per-capita income, family size, members, age and sex of the household head, non-food spending components, and optional region and urban/rural fields (explanatory text only).
+- Outputs: the estimated annual food expenditure (PHP), a short plain-language comparison with the FIES sample average, and a bar chart.
 
 ### 2. Batch CSV Upload
-- Upload a CSV with at least the feature columns used for training.
-- The app:
-   - Normalizes column names,
-  - Computes t_food_pred for each row,
-  - Displays a preview of the first 20 predictions.
+- Upload a CSV containing the ten feature columns (names are normalized to lower case with underscores).
+- The app adds a `t_food_pred` column and shows the first 20 rows.
 
 ## 🚀 Optional: Run with Docker
-If you want to containerize the dashboard:
-1. Build the image:
+
 ```bash
 docker build -t fies-food-dashboard .
+docker run -p 7860:7860 fies-food-dashboard
 ```
-2. Run the container:
-```bash
-docker run -p 7860:7860 --env-file .env fies-food-dashboard
-```
-3. Open `http://localhost:7860` in your browser.
-_(Make sure app/model.pkl already exists before building the image.)_
 
-## ✅ CI/CD (GitHub Actions)
-The repo includes a simple GitHub Actions workflow (`.github/workflows/ci.yml`) that runs on every push and pull request:
-- Linting (ruff/flake-like checks, if configured)
-- Unit tests in `tests/` (e.g., basic checks that cleaning/model code runs)
-This helps ensure that the notebook logic, cleaning script, and training pipeline remain reproducible and do not silently break as you modify the project.
+Then open http://localhost:7860. The dashboard only needs `app/model.pkl` (tracked); no database credentials are needed to run it.
+
+## ✅ CI (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push and pull request: **flake8** on `src`, `app` and `tests`, then **pytest**. The tests cover the cleaning functions, check that the shipped model loads and beats the mean baseline on held-out data, run the evaluation script on a sample, and call the dashboard's single and batch prediction functions.
+
+## 🔭 Next Steps
+
+- Use a random sample or the full table, instead of the first 20,000 rows, when training from Supabase.
+- Cross-validate and tune a gradient-boosting model, then compare it with the linear baseline using the same folds.
+- Apply the survey weights (`rfact`) so results describe the national population.
+- Model `log(t_food)` to handle the right-skewed target, and consider adding region and urban/rural as real features.
